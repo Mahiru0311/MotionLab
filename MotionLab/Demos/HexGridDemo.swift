@@ -39,7 +39,7 @@ struct HexGridDemo: View {
         VStack(spacing: 20) {
             HexGrid(cells, id: \.id, spacing: 6) { cell in
                 ZStack {
-                    cell.color.gradient
+                    Rectangle().fill(cell.color.gradient)
                     Text(cell.label).font(.title2)
                 }
                 .frame(width: 96, height: 96)

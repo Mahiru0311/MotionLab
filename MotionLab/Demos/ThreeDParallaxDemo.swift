@@ -72,27 +72,27 @@ struct ThreeDParallaxDemo: View {
                 Text("拖动旋转").foregroundStyle(.white).bold()
             }
             .rotation3DEffect(
-                .degrees(Double(drag.x / 4)),
+                .degrees(Double(drag.width / 4)),
                 axis: (x: 0, y: 1, z: 0), perspective: 0.5)
             .rotation3DEffect(
-                .degrees(Double(-drag.y / 4)),
+                .degrees(Double(-drag.height / 4)),
                 axis: (x: 1, y: 0, z: 0), perspective: 0.5)
         case .parallax:
             ZStack {
                 Circle().fill(.blue.opacity(0.5)).frame(width: 220, height: 220)
-                    .offset(x: drag.x * 0.12, y: drag.y * 0.12)
+                    .offset(x: drag.width * 0.12, y: drag.height * 0.12)
                 Circle().fill(.pink.opacity(0.6)).frame(width: 150, height: 150)
-                    .offset(x: drag.x * 0.3, y: drag.y * 0.3)
+                    .offset(x: drag.width * 0.3, y: drag.height * 0.3)
                 Circle().fill(.yellow.opacity(0.8)).frame(width: 80, height: 80)
-                    .offset(x: drag.x * 0.55, y: drag.y * 0.55)
+                    .offset(x: drag.width * 0.55, y: drag.height * 0.55)
                 Text("多层视差").foregroundStyle(.white).bold()
             }
         case .chromatic:
             ZStack {
                 Text("CHROMATIC").font(.system(size: 36, weight: .black))
-                    .foregroundStyle(.cyan).offset(x: drag.x * 0.08, y: 0)
+                    .foregroundStyle(.cyan).offset(x: drag.width * 0.08, y: 0)
                 Text("CHROMATIC").font(.system(size: 36, weight: .black))
-                    .foregroundStyle(.pink).offset(x: -drag.x * 0.08, y: 0)
+                    .foregroundStyle(.pink).offset(x: -drag.width * 0.08, y: 0)
                 Text("CHROMATIC").font(.system(size: 36, weight: .black))
                     .foregroundStyle(.white)
             }
@@ -113,7 +113,7 @@ struct ThreeDParallaxDemo: View {
                 Text("半调圆点").foregroundStyle(.white).bold()
             }
             .colorEffect(
-                ShaderLibrary.mlHalftone(.float(Float(0.35 + drag.x / 800))))
+                ShaderLibrary.mlHalftone(.float(Float(0.35 + drag.width / 800))))
         }
     }
 
