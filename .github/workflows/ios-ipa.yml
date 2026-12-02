@@ -22,6 +22,11 @@ jobs:
         with:
           fetch-depth: 0 # build number = commit count
 
+      - name: Download Metal toolchain
+        # The macos-26-intel image ships Xcode without the Metal Toolchain
+        # component; compiling the .metal shaders fails without it.
+        run: xcodebuild -downloadComponent MetalToolchain
+
       - name: Build unsigned iOS IPA
         run: |
           BUILD_NUMBER=$(git rev-list --count HEAD)

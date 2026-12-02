@@ -25,6 +25,11 @@ jobs:
       - name: List simulators
         run: xcrun simctl list devices available | head -40
 
+      - name: Download Metal toolchain
+        # The macos-26-intel image ships Xcode without the Metal Toolchain
+        # component; compiling the .metal shaders fails without it.
+        run: xcodebuild -downloadComponent MetalToolchain
+
       - name: Build and test
         run: |
           xcodebuild test \
