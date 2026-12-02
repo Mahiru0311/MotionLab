@@ -1,0 +1,47 @@
+name: iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VERSION: "0.1.0"
+
+jobs:
+  build-ipa:
+    # macos-26 (arm64) queue-cancelled runs with zero steps on 2026-12-01
+    # (same signature as Ema Phase 0); Intel pool is the fallback.
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # build number = commit count
+
+      - name: Build unsigned iOS IPA
+        run: |
+          BUILD_NUMBER=$(git rev-list --count HEAD)
+          echo "VERSION=$VERSION BUILD_NUMBER=$BUILD_NUMBER"
+          xcodebuild -project MotionLab.xcodeproj -scheme MotionLab \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/ios-dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            build
+          APP="$RUNNER_TEMP/ios-dd/Build/Products/Release-iphoneos/MotionLab.app"
+          mkdir -p "$RUNNER_TEMP/payload/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/payload/Payload/"
+          (cd "$RUNNER_TEMP/payload" && zip -qry "$GITHUB_WORKSPACE/MotionLab-iOS-$VERSION.ipa" Payload)
+          ls -lh "MotionLab-iOS-$VERSION.ipa"
+          shasum -a 256 "MotionLab-iOS-$VERSION.ipa"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: MotionLab-iOS-${{ env.VERSION }}
+          path: MotionLab-iOS-${{ env.VERSION }}.ipa
+          if-no-files-found: error
